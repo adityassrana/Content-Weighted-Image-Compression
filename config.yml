@@ -3,4 +3,9 @@ val_files: "/home/adityassrana/datatmp/Datasets/kodak/*.png"
 patch_size: 128
 lr: 3e-4
 batch_size: 16
-num_epochs: 5
+num_epochs: 60
+num_features: 64        # 64 for <0.5 bpp, 128 otherwise (paper Sec 3.1.1)
+importance_levels: 16   # 16 for n=64, 32 for n=128 (paper Sec 5.1)
+rate_weight: 0.01       # gamma in Eq. (8)
+rate_bpp: 0.25          # r0 in bpp -> r = r0 * 16 * 16
+stage1_epochs: 10       # first 10 epochs: reconstruction only
