@@ -12,6 +12,7 @@ Usage:
 
 import glob
 from argparse import ArgumentParser
+from dataclasses import dataclass
 from typing import Dict
 
 import pytorch_lightning as pl
@@ -21,7 +22,6 @@ from torch import nn
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 from torchvision.utils import make_grid
-from pydantic import BaseModel, Field
 import yaml
 
 from models import Decoder, Encoder, generate_mask
@@ -66,7 +66,8 @@ class ImageDataset(Dataset):
 # Config
 # ---------------------------------------------------------------------------
 
-class Config(BaseModel):
+@dataclass
+class Config:
     train_files: str
     val_files: str
     patch_size: int = 128
@@ -80,7 +81,7 @@ class Config(BaseModel):
     rate_target: float | None = None       # explicit r (overrides rate_bpp if set)
     stage1_epochs: int = 0                 # >0: freeze imp-map for first N epochs
 
-    def model_post_init(self, __context):
+    def __post_init__(self):
         # Paper Sec. 5.1: L = 16 for n=64, 32 for n=128
         if self.importance_levels is None:
             self.importance_levels = 16 if self.num_features <= 64 else 32
@@ -243,7 +244,7 @@ if __name__ == "__main__":
 
     with open(args.config_path) as f:
         config_dict: Dict = yaml.safe_load(f)
-    config = Config.model_validate(config_dict)
+    config = Config(**config_dict)
 
     model = AE(config)
     trainer = pl.Trainer(
